@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f7f2" />
+    <title>FoodDash | Restaurants</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="FoodDash home">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>food<span class="brand-accent">dash</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a class="nav-link is-active" href="./" id="restaurants-nav"
+          >Restaurants</a
+        >
+        <a class="nav-link" href="#cart" id="cart-nav">
+          Cart <span class="nav-count" id="cart-count">0</span>
+        </a>
+        <a class="nav-link" href="#my-orders" id="orders-nav">My Orders</a>
+      </nav>
+      <div class="topbar-tools">
+        <div
+          class="service-state"
+          id="service-state"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="state-dot" aria-hidden="true"></span>
+          <span>Checking service</span>
+        </div>
+        <div class="account-actions">
+          <span class="account-label" id="account-label">Guest</span>
+          <button class="text-button" id="login-trigger" type="button">
+            Sign in
+          </button>
+          <button class="text-button" id="logout-trigger" type="button" hidden>
+            Sign out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="eyebrow">GOOD FOOD, A SHORT RIDE AWAY</p>
+          <h1 id="page-title">
+            Restaurants near you<span class="title-period">.</span>
+          </h1>
+          <p class="intro-text">
+            Choose a kitchen and see what's cooking today.
+          </p>
+        </div>
+        <div class="intro-stamp" aria-hidden="true">
+          <span>LOCAL</span>
+          <span class="stamp-rule"></span>
+          <span>&amp; FRESH</span>
+        </div>
+      </section>
+
+      <section class="restaurant-section" aria-labelledby="restaurant-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE NEIGHBORHOOD TABLE</p>
+            <h2 id="restaurant-heading">All restaurants</h2>
+          </div>
+          <div class="list-actions">
+            <span class="result-count" id="result-count">Loading</span>
+            <button
+              class="primary-button"
+              id="open-restaurant-form"
+              type="button"
+            >
+              <span aria-hidden="true">+</span> New Restaurant
+            </button>
+          </div>
+        </div>
+        <form
+          class="filters"
+          id="restaurant-filters"
+          aria-label="Filter restaurants"
+        >
+          <label class="filter-field" for="cuisine-filter">
+            <span>Cuisine</span>
+            <select id="cuisine-filter" name="cuisine">
+              <option value="">All cuisines</option>
+            </select>
+          </label>
+          <label class="open-filter" for="open-now-filter">
+            <input id="open-now-filter" name="openNow" type="checkbox" />
+            <span>Open now</span>
+          </label>
+        </form>
+        <div class="restaurant-grid" id="restaurant-list" aria-live="polite">
+          <p class="loading-message">Finding today's kitchens...</p>
+        </div>
+      </section>
+      <section
+        class="menu-view"
+        id="menu-view"
+        aria-labelledby="menu-title"
+        hidden
+      >
+        <button class="back-button" id="back-to-restaurants" type="button">
+          <span aria-hidden="true">&#8592;</span> Restaurants
+        </button>
+        <div class="menu-heading">
+          <div>
+            <p class="eyebrow">FROM THIS KITCHEN</p>
+            <h2 id="menu-title">Restaurant menu</h2>
+            <p class="menu-subtitle" id="menu-subtitle"></p>
+          </div>
+          <div class="menu-tools">
+            <button
+              class="primary-button"
+              id="new-menu-item"
+              type="button"
+              hidden
+            >
+              Add menu item
+            </button>
+            <label class="filter-field category-filter" for="category-filter">
+              <span>Category</span>
+              <select id="category-filter" name="category">
+                <option value="">All categories</option>
+                <option value="STARTER">Starter</option>
+                <option value="MAIN">Main</option>
+                <option value="DESSERT">Dessert</option>
+                <option value="DRINK">Drink</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="menu-groups" id="menu-groups" aria-live="polite">
+          <p class="loading-message">Loading menu...</p>
+        </div>
+      </section>
+      <section
+        class="checkout-view"
+        id="cart-view"
+        aria-labelledby="cart-title"
+        hidden
+      >
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">YOUR PICKS</p>
+            <h2 id="cart-title">Your cart</h2>
+          </div>
+          <button class="back-button" id="continue-shopping" type="button">
+            <span aria-hidden="true">&#8592;</span> Continue shopping
+          </button>
+        </div>
+        <p class="cart-restaurant" id="cart-restaurant"></p>
+        <div class="cart-empty" id="cart-empty" hidden>
+          <p>Your cart is empty.</p>
+          <button class="primary-button" id="browse-restaurants" type="button">
+            Browse restaurants
+          </button>
+        </div>
+        <div class="cart-content" id="cart-content" hidden>
+          <div class="cart-items" id="cart-items" aria-live="polite"></div>
+          <div class="cart-summary">
+            <div class="summary-line">
+              <span>Subtotal</span><strong id="cart-subtotal">$0.00</strong>
+            </div>
+            <div class="summary-line">
+              <span>Delivery</span><strong id="cart-delivery-fee">$0.00</strong>
+            </div>
+            <div class="summary-line summary-total">
+              <span>Total</span><strong id="cart-total">$0.00</strong>
+            </div>
+            <p class="cart-rule" id="cart-rule"></p>
+            <form id="checkout-form" novalidate>
+              <div class="form-field">
+                <label for="delivery-address">Delivery address</label>
+                <input
+                  id="delivery-address"
+                  name="deliveryAddress"
+                  type="text"
+                  minlength="5"
+                  maxlength="200"
+                  autocomplete="street-address"
+                  value="221 Oak Lane, Apt 4"
+                  required
+                />
+              </div>
+              <div class="form-field">
+                <label for="order-notes"
+                  >Delivery notes
+                  <span class="optional-label">Optional</span></label
+                >
+                <textarea
+                  id="order-notes"
+                  name="notes"
+                  maxlength="250"
+                  rows="3"
+                ></textarea>
+              </div>
+              <p
+                class="checkout-status"
+                id="checkout-status"
+                role="alert"
+                aria-live="polite"
+              ></p>
+              <button
+                class="primary-button checkout-button"
+                id="place-order"
+                type="submit"
+              >
+                Place order
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+      <section
+        class="orders-view"
+        id="orders-view"
+        aria-labelledby="orders-title"
+        hidden
+      >
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">AT YOUR DOOR, SOON</p>
+            <h2 id="orders-title">My Orders</h2>
+          </div>
+          <button
+            class="icon-button"
+            id="refresh-orders"
+            type="button"
+            aria-label="Refresh orders"
+            title="Refresh orders"
+          >
+            &#8635;
+          </button>
+        </div>
+        <p
+          class="orders-status"
+          id="orders-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <div class="orders-list" id="orders-list" aria-live="polite">
+          <p class="loading-message">Loading orders...</p>
+        </div>
+      </section>
+      <p class="page-footnote">A little something good is always close by.</p>
+    </main>
+
+    <dialog
+      class="restaurant-dialog"
+      id="new-restaurant-dialog"
+      aria-labelledby="dialog-title"
+    >
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">ADD TO THE NEIGHBORHOOD</p>
+          <h2 id="dialog-title">New restaurant</h2>
+        </div>
+        <button
+          class="close-button"
+          id="close-restaurant-form"
+          type="button"
+          aria-label="Close form"
+          title="Close"
+        >
+          &times;
+        </button>
+      </div>
+      <form id="restaurant-form" novalidate>
+        <p
+          class="form-status"
+          id="form-status"
+          role="alert"
+          aria-live="polite"
+        ></p>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="name">Restaurant name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              minlength="2"
+              maxlength="80"
+              autocomplete="organization"
+              required
+              aria-describedby="name-error"
+            />
+            <span class="field-error" id="name-error" hidden></span>
+          </div>
+          <div class="form-field">
+            <label for="cuisine">Cuisine</label>
+            <input
+              id="cuisine"
+              name="cuisine"
+              type="text"
+              minlength="3"
+              maxlength="40"
+              required
+              aria-describedby="cuisine-error"
+            />
+            <span class="field-error" id="cuisine-error" hidden></span>
+          </div>
+          <div class="form-field form-field-wide">
+            <label for="address">Address</label>
+            <input
+              id="address"
+              name="address"
+              type="text"
+              maxlength="150"
+              autocomplete="street-address"
+              required
+              aria-describedby="address-error"
+            />
+            <span class="field-error" id="address-error" hidden></span>
+          </div>
+          <div class="form-field">
+            <label for="phone"
+              >Phone <span class="optional-label">Optional</span></label
+            >
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              maxlength="20"
+              autocomplete="tel"
+              aria-describedby="phone-error"
+            />
+            <span class="field-error" id="phone-error" hidden></span>
+          </div>
+          <div class="form-field">
+            <label for="minimumOrder">Minimum order</label>
+            <input
+              id="minimumOrder"
+              name="minimumOrder"
+              type="number"
+              min="0"
+              step="0.01"
+              value="0"
+              required
+              aria-describedby="minimumOrder-error"
+            />
+            <span class="field-error" id="minimumOrder-error" hidden></span>
+          </div>
+          <div class="form-field">
+            <label for="deliveryFee">Delivery fee</label>
+            <input
+              id="deliveryFee"
+              name="deliveryFee"
+              type="number"
+              min="0"
+              step="0.01"
+              value="0"
+              required
+              aria-describedby="deliveryFee-error"
+            />
+            <span class="field-error" id="deliveryFee-error" hidden></span>
+          </div>
+        </div>
+        <label class="checkbox-field" for="restaurant-accepting-orders">
+          <input
+            id="restaurant-accepting-orders"
+            name="acceptingOrders"
+            type="checkbox"
+            checked
+          />
+          <span>Accepting orders</span>
+        </label>
+        <div class="form-actions">
+          <button
+            class="secondary-button"
+            id="cancel-restaurant-form"
+            type="button"
+          >
+            Cancel
+          </button>
+          <button class="primary-button" type="submit">
+            Create restaurant
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      class="restaurant-dialog auth-dialog"
+      id="login-dialog"
+      aria-labelledby="login-title"
+    >
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">FOODDASH ACCOUNT</p>
+          <h2 id="login-title">Sign in</h2>
+        </div>
+        <button
+          class="close-button"
+          id="close-login"
+          type="button"
+          aria-label="Close sign-in form"
+          title="Close"
+        >
+          &times;
+        </button>
+      </div>
+      <form id="login-form" novalidate>
+        <div class="form-grid single-column">
+          <div class="form-field">
+            <label for="login-username">Username</label>
+            <input
+              id="login-username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="form-field">
+            <label for="login-password">Password</label>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+        </div>
+        <p
+          class="form-status"
+          id="login-status"
+          role="alert"
+          aria-live="polite"
+        ></p>
+        <div class="form-actions">
+          <button class="primary-button" type="submit">Sign in</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      class="restaurant-dialog"
+      id="menu-item-dialog"
+      aria-labelledby="menu-item-dialog-title"
+    >
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">MENU MANAGEMENT</p>
+          <h2 id="menu-item-dialog-title">Add menu item</h2>
+        </div>
+        <button
+          class="close-button"
+          id="close-menu-item-dialog"
+          type="button"
+          aria-label="Close menu item form"
+          title="Close"
+        >
+          &times;
+        </button>
+      </div>
+      <form id="menu-item-form" novalidate>
+        <div class="form-grid">
+          <div class="form-field form-field-wide">
+            <label for="menu-item-name-input">Name</label>
+            <input
+              id="menu-item-name-input"
+              name="name"
+              type="text"
+              minlength="2"
+              maxlength="80"
+              required
+            />
+          </div>
+          <div class="form-field form-field-wide">
+            <label for="menu-item-description-input"
+              >Description <span class="optional-label">Optional</span></label
+            >
+            <textarea
+              id="menu-item-description-input"
+              name="description"
+              maxlength="250"
+              rows="3"
+            ></textarea>
+          </div>
+          <div class="form-field">
+            <label for="menu-item-category-input">Category</label>
+            <select id="menu-item-category-input" name="category" required>
+              <option value="STARTER">Starter</option>
+              <option value="MAIN">Main</option>
+              <option value="DESSERT">Dessert</option>
+              <option value="DRINK">Drink</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="menu-item-price-input">Price</label>
+            <input
+              id="menu-item-price-input"
+              name="price"
+              type="number"
+              min="0.01"
+              step="0.01"
+              required
+            />
+          </div>
+        </div>
+        <label class="checkbox-field" for="menu-item-available-input">
+          <input
+            id="menu-item-available-input"
+            name="available"
+            type="checkbox"
+            checked
+          />
+          <span>Available to order</span>
+        </label>
+        <p
+          class="form-status"
+          id="menu-item-status"
+          role="alert"
+          aria-live="polite"
+        ></p>
+        <div class="form-actions">
+          <button
+            class="secondary-button"
+            id="cancel-menu-item-dialog"
+            type="button"
+          >
+            Cancel
+          </button>
+          <button class="primary-button" type="submit">Save menu item</button>
+        </div>
+      </form>
+    </dialog>
+    <p
+      class="visually-hidden"
+      id="page-announcement"
+      role="status"
+      aria-live="polite"
+    ></p>
+  </body>
+</html>
